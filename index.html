@@ -975,6 +975,15 @@ function renderGrid(){
   });
 }
 
+// courses that skip the registration form and go straight to the payment page
+function isDirectPaymentCourse(c){
+  return String(c.name || '').indexOf('התעמלות במים') !== -1;
+}
+function goToPaymentDirect(id){
+  const c = COURSES.find(x=>x.id===id);
+  if(c) window.location.href = c.paymentLink;
+}
+
 function openDetail(id){
   const c = COURSES.find(x=>x.id===id);
   const col = colorFor(c.category);
@@ -1001,7 +1010,9 @@ function openDetail(id){
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn btn-primary" onclick="openForm('${c.id}')">המשך להרשמה</button>
+      ${isDirectPaymentCourse(c)
+        ? `<button class="btn btn-primary" onclick="goToPaymentDirect('${c.id}')">להרשמה ותשלום</button>`
+        : `<button class="btn btn-primary" onclick="openForm('${c.id}')">המשך להרשמה</button>`}
       <button class="btn btn-secondary" onclick="closeModal()">חזרה לרשימת החוגים</button>
     </div>
   `;
@@ -1010,6 +1021,7 @@ function openDetail(id){
 
 function openForm(id){
   const c = COURSES.find(x=>x.id===id);
+  if(c && isDirectPaymentCourse(c)){ window.location.href = c.paymentLink; return; }
   const modal = document.getElementById('modalContent');
   const isSwim = currentSection === 'swim';
   modal.innerHTML = `
