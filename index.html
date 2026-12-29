@@ -780,6 +780,10 @@ async function loadCourses(){
         gender: explicit ? explicit.gender : 'משותף לכולם',
         targetAudience: targetAudienceRaw, // raw "קהל יעד" text, shown as-is in the detail view when filled in
         icon: deriveIcon(category),
+        noForm: (function(){
+          const k = Object.keys(r).find(key => key.replace(/\s/g,'').indexOf('טופס') === 0);
+          return k ? (r[k]||'').toString().trim() === 'לא' : false;
+        })(),
       };
     }).filter(c => c.name);
   }catch(err){
@@ -975,9 +979,9 @@ function renderGrid(){
   });
 }
 
-// courses that skip the registration form and go straight to the payment page
+// courses that skip the registration form: sheet column "טופס הרשמה" = "לא" (empty = form is shown)
 function isDirectPaymentCourse(c){
-  return String(c.name || '').indexOf('התעמלות במים') !== -1;
+  return c.noForm === true;
 }
 function goToPaymentDirect(id){
   const c = COURSES.find(x=>x.id===id);
